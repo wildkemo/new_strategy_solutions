@@ -14,30 +14,36 @@ export default function Home() {
       
       {/* Hero Section */}
       <section className="relative flex min-h-screen items-center justify-center overflow-hidden pt-20">
-        {/* Background Effects */}
-        <div className="absolute inset-0 bg-mesh opacity-20"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-950/50 to-zinc-950"></div>
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/bb2af275-e7f6-4e3e-acc4-3f60fd7341d1.png"
+            alt="Server Infrastructure"
+            fill
+            className="object-cover object-center opacity-40"
+            priority
+          />
+          {/* Main Overlay Gradient */}
+          <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-transparent"></div>
+          {/* Bottom Fade to Zinc-950 */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-zinc-950"></div>
+          {/* Subtle Mesh for texture */}
+          <div className="absolute inset-0 bg-mesh opacity-10"></div>
+        </div>
         
-        <div className="container relative z-10 mx-auto px-6 text-center">
-          <div className="animate-float mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/5 shadow-2xl backdrop-blur-xl border border-white/10">
-             <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 blur-lg opacity-80 absolute"></div>
-             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10 text-white relative z-10">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-            </svg>
-          </div>
-          
-          <h1 className="mx-auto mb-6 max-w-4xl text-5xl font-extrabold leading-tight tracking-tight md:text-7xl">
+        <div className="container relative z-10 mx-auto px-6 text-center md:text-left">
+          <h1 className="mb-6 max-w-4xl text-5xl font-extrabold leading-tight tracking-tight md:text-7xl">
             Empowering Business with <br/>
             <span className="bg-gradient-to-r from-cyan-400 to-violet-500 bg-clip-text text-transparent neon-text">
               Innovative Strategy
             </span>
           </h1>
           
-          <p className="mx-auto mb-10 max-w-2xl text-lg text-zinc-400 md:text-xl">
+          <p className="mb-10 max-w-2xl text-lg text-zinc-400 md:text-xl leading-relaxed">
             We provide cutting-edge IT consulting, cloud computing, and cybersecurity services to help your business thrive in the digital age.
           </p>
           
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row md:justify-start">
             <Link 
               href="/services" 
               className="group relative flex items-center gap-2 overflow-hidden rounded-full bg-cyan-500/10 px-8 py-4 text-lg font-bold text-cyan-400 ring-1 ring-cyan-500/50 transition-all hover:bg-cyan-500/20 hover:ring-cyan-400 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)]"
