@@ -1,27 +1,12 @@
-// /app/hello/page.js
-
 export default function HelloPage() {
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center", // Center horizontally
-        alignItems: "center", // Center vertically
-        height: "100vh", // Full viewport height
-        backgroundColor: "#ffffff", // White background
-        margin: 0, // Remove default margin
-      }}
-    >
-      <h1
-        style={{
-          fontSize: "6rem", // Large font size
-          fontWeight: "bold", // Bold text
-          color: "#000000", // Black text
-          margin: 0, // Remove default margin
-        }}
-      >
-        Hello customer
-      </h1>
+    <div className="flex min-h-screen items-center justify-center bg-zinc-950 px-4">
+      <div className="text-center">
+        <h1 className="text-5xl font-extrabold md:text-8xl bg-gradient-to-r from-cyan-400 to-violet-500 bg-clip-text text-transparent neon-text mb-4">
+          Hello Customer
+        </h1>
+        <p className="text-zinc-400 text-lg">Welcome to your dashboard placeholder.</p>
+      </div>
     </div>
   );
 }

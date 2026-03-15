@@ -1,6 +1,8 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import React from "react";
+import LoadingScreen from "../components/LoadingScreen";
 
 export default function MyOrders() {
   const [orders, setOrders] = useState([]);
@@ -13,17 +15,13 @@ export default function MyOrders() {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch(
-          "/api/get_user_orders/",
-          // "http://localhost/www/oop_project/php_backend/app/Controllers/get_user_orders.php",
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
+        const response = await fetch("/api/get_user_orders/", {
+          method: "GET",
+          credentials: "include",
+        });
         if (!response.ok) throw new Error("Failed to fetch orders");
         let data = await response.json();
-        data = data.orders;
+        data = data.orders || [];
         setOrders(data);
       } catch (err) {
         setError(err.message);
@@ -73,371 +71,122 @@ export default function MyOrders() {
         order.service_description.toLowerCase().includes(search.toLowerCase()))
   );
 
-  if (loading) return <div style={{ padding: 32 }}>Loading...</div>;
-  if (error)
-    return <div style={{ padding: 32, color: "red" }}>Error: {error}</div>;
-
-  if (orders.length === 0) {
-    return (
-      <div style={{ padding: "80px 32px 32px 32px", textAlign: "center" }}>
-        <h1>My Orders</h1>
-        <div style={{ marginTop: 40, fontSize: 20, color: "#888" }}>
-          There are no requested services yet.
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <LoadingScreen />;
+  if (error) return <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-red-500">Error: {error}</div>;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8fafb", padding: 0 }}>
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "48px 0 0 0" }}>
-        <h1 style={{ fontSize: 32, fontWeight: 800, marginBottom: 24 }}>
-          My Orders
-        </h1>
-        <div
-          style={{
-            background: "#fff",
-            borderRadius: 16,
-            boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-            padding: 32,
-            marginBottom: 32,
-          }}
-        >
+    <div className="min-h-screen bg-zinc-950 pt-24 pb-12 px-4 relative overflow-hidden">
+      <div className="absolute inset-0 bg-mesh opacity-20 pointer-events-none"></div>
+
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <h1 className="mb-8 text-3xl font-bold text-white">My Orders</h1>
+
+        <div className="mb-8 relative">
+          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-zinc-400">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          </div>
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="\uD83D\uDD0D  Search orders..."
-            style={{
-              width: "100%",
-              padding: "14px 18px",
-              borderRadius: 12,
-              border: "1px solid #e3e7ea",
-              fontSize: 16,
-              marginBottom: 24,
-              outline: "none",
-              background: "#f7f9fa",
-              color: "#222",
-              boxSizing: "border-box",
-            }}
+            placeholder="Search orders..."
+            className="w-full rounded-xl border border-white/10 bg-zinc-900/50 pl-10 pr-4 py-3 text-white placeholder-zinc-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all backdrop-blur-sm"
           />
-          <div style={{ overflowX: "auto" }}>
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "separate",
-                borderSpacing: 0,
-                background: "#fff",
-                borderRadius: 16,
-                boxShadow: "0 1px 4px rgba(0,0,0,0.03)",
-                fontSize: 15,
-                margin: 0,
-              }}
-            >
-              <thead>
-                <tr style={{ background: "#f8fafb" }}>
-                  <th
-                    style={{
-                      textAlign: "left",
-                      padding: 12,
-                      fontWeight: 700,
-                      color: "#222",
-                      borderBottom: "1px solid #e3e7ea",
-                    }}
-                  >
-                    Order ID
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "left",
-                      padding: 12,
-                      fontWeight: 700,
-                      color: "#222",
-                      borderBottom: "1px solid #e3e7ea",
-                    }}
-                  >
-                    Service
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "left",
-                      padding: 12,
-                      fontWeight: 700,
-                      color: "#222",
-                      borderBottom: "1px solid #e3e7ea",
-                    }}
-                  >
-                    Status
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "left",
-                      padding: 12,
-                      fontWeight: 700,
-                      color: "#222",
-                      borderBottom: "1px solid #e3e7ea",
-                    }}
-                  >
-                    Verification
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "left",
-                      padding: 12,
-                      fontWeight: 700,
-                      color: "#222",
-                      borderBottom: "1px solid #e3e7ea",
-                    }}
-                  >
-                    Date
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "right",
-                      padding: 12,
-                      fontWeight: 700,
-                      color: "#222",
-                      borderBottom: "1px solid #e3e7ea",
-                    }}
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOrders.length === 0 ? (
+        </div>
+
+        {orders.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-12 text-center backdrop-blur-sm">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-zinc-800 text-zinc-500">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+            </div>
+            <h3 className="text-xl font-bold text-white mb-2">No orders found</h3>
+            <p className="text-zinc-400">You haven't requested any services yet.</p>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 backdrop-blur-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="bg-zinc-900 text-zinc-400 text-sm uppercase tracking-wider">
                   <tr>
-                    <td
-                      colSpan={6}
-                      style={{
-                        textAlign: "center",
-                        padding: 32,
-                        color: "#888",
-                      }}
-                    >
-                      No orders found.
-                    </td>
+                    <th className="px-6 py-4 font-semibold">Order ID</th>
+                    <th className="px-6 py-4 font-semibold">Service</th>
+                    <th className="px-6 py-4 font-semibold">Status</th>
+                    <th className="px-6 py-4 font-semibold">Verification</th>
+                    <th className="px-6 py-4 font-semibold">Date</th>
+                    <th className="px-6 py-4 font-semibold text-right">Actions</th>
                   </tr>
-                ) : (
-                  filteredOrders.map((order) => (
-                    <tr
-                      key={order.id}
-                      style={{ borderBottom: "1px solid #f0f0f0" }}
-                    >
-                      <td
-                        style={{ padding: 12, color: "#222", fontWeight: 500 }}
-                      >
-                        {order.id}
-                      </td>
-                      <td
-                        style={{
-                          padding: 12,
-                          color: "#4a90e2",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                          textDecoration: "underline",
-                        }}
-                      >
-                        {order.service_type}
-                      </td>
-                      <td style={{ padding: 12 }}>
-                        <span
-                          style={{
-                            background:
-                              order.status === "Active"
-                                ? "#e6f4ea"
-                                : order.status === "Done"
-                                ? "#e6f0fa"
-                                : order.status === "Pending"
-                                ? "#fffbe6"
-                                : order.status === "Rejected"
-                                ? "#faeaea"
-                                : "#f0f0f0",
-                            color:
-                              order.status === "Active"
-                                ? "#11c29b"
-                                : order.status === "Done"
-                                ? "#4a90e2"
-                                : order.status === "Pending"
-                                ? "#e6b800"
-                                : order.status === "Rejected"
-                                ? "#e74c3c"
-                                : "#888",
-                            borderRadius: 16,
-                            padding: "4px 18px",
-                            fontWeight: 700,
-                            fontSize: 14,
-                            display: "inline-block",
-                          }}
-                        >
-                          {order.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: 12 }}>
-                        <span
-                          style={{
-                            background:
-                              order.otp === "Confirmed" ? "#e6f4ea" : "#fffbe6",
-                            color:
-                              order.otp === "Confirmed" ? "#11c29b" : "#e6b800",
-                            borderRadius: 16,
-                            padding: "4px 18px",
-                            fontWeight: 700,
-                            fontSize: 14,
-                            display: "inline-block",
-                          }}
-                        >
-                          {order.otp === "Confirmed"
-                            ? "Confirmed"
-                            : "Not confirmed"}
-                        </span>
-                      </td>
-                      <td
-                        style={{ padding: 12, color: "#222", fontWeight: 500 }}
-                      >
-                        {order.created_at ? new Date(order.created_at).toISOString().slice(0, 10) : "-"}
-                      </td>
-                      <td style={{ padding: 12, textAlign: "right" }}>
-                        <button
-                          style={{
-                            color: "#4a90e2",
-                            background: "#f7f9fa",
-                            border: "none",
-                            borderRadius: 4,
-                            padding: "6px 18px",
-                            fontWeight: 700,
-                            fontSize: 15,
-                            cursor: "pointer",
-                            transition: "background 0.2s",
-                          }}
-                          onClick={() => handleDeleteOrder(order.id)}
-                        >
-                          Delete
-                        </button>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {filteredOrders.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-zinc-400">
+                        No orders match your search.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <footer
-        style={{
-          textAlign: "center",
-          marginTop: 48,
-          color: "#888",
-          fontSize: 15,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: 32,
-            marginBottom: 8,
-          }}
-        >
-          <a href="#" style={{ color: "#4a90e2", textDecoration: "none" }}>
-            Privacy Policy
-          </a>
-          <a href="#" style={{ color: "#4a90e2", textDecoration: "none" }}>
-            Terms of Service
-          </a>
-          <a href="#" style={{ color: "#4a90e2", textDecoration: "none" }}>
-            Contact Us
-          </a>
-        </div>
-        <div style={{ color: "#b0b0b0", fontSize: 14, marginTop: 4 }}>
-          © 2024 Service Orders. All rights reserved.
-        </div>
-      </footer>
-      {showDeleteModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.18)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-          }}
-        >
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: 16,
-              boxShadow: "0 4px 24px rgba(0,0,0,0.12)",
-              padding: "2rem 2.5rem",
-              minWidth: 320,
-              textAlign: "center",
-              position: "relative",
-            }}
-          >
-            <button
-              onClick={cancelDeleteOrder}
-              style={{
-                position: "absolute",
-                top: 10,
-                right: 16,
-                background: "none",
-                border: "none",
-                fontSize: 22,
-                color: "#888",
-                cursor: "pointer",
-              }}
-              aria-label="Close"
-            >
-              &times;
-            </button>
-            <h2 style={{ color: "#e74c3c", marginBottom: 16 }}>Delete Order</h2>
-            <div
-              style={{ fontSize: "1.1rem", color: "#222", marginBottom: 18 }}
-            >
-              Are you sure you want to delete this order?
+                  ) : (
+                    filteredOrders.map((order) => (
+                      <tr key={order.id} className="hover:bg-white/5 transition-colors">
+                        <td className="px-6 py-4 font-medium text-white">#{order.id}</td>
+                        <td className="px-6 py-4 text-cyan-400 font-medium">{order.service_type}</td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                            order.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400' :
+                            order.status === 'Done' ? 'bg-blue-500/10 text-blue-400' :
+                            order.status === 'Rejected' ? 'bg-red-500/10 text-red-400' :
+                            'bg-yellow-500/10 text-yellow-400'
+                          }`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                            order.otp === 'Confirmed' ? 'bg-emerald-500/10 text-emerald-400' :
+                            'bg-yellow-500/10 text-yellow-400'
+                          }`}>
+                            {order.otp === 'Confirmed' ? 'Confirmed' : 'Not Confirmed'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-zinc-400">
+                          {order.created_at ? new Date(order.created_at).toLocaleDateString() : "-"}
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <button
+                            onClick={() => handleDeleteOrder(order.id)}
+                            className="text-sm font-medium text-red-400 hover:text-red-300 transition-colors"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
-            <div
-              style={{
-                display: "flex",
-                gap: 16,
-                justifyContent: "center",
-                marginTop: 8,
-              }}
-            >
+          </div>
+        )}
+      </div>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 p-6 text-center shadow-2xl animate-in fade-in zoom-in duration-300">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-red-500">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            </div>
+            <h3 className="text-lg font-bold text-white mb-2">Delete Order</h3>
+            <p className="text-zinc-400 mb-6">Are you sure you want to delete this order? This action cannot be undone.</p>
+            <div className="grid grid-cols-2 gap-3">
               <button
-                style={{
-                  background: "#e74c3c",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "10px 28px",
-                  fontWeight: 700,
-                  fontSize: 16,
-                  cursor: "pointer",
-                }}
-                onClick={confirmDeleteOrder}
+                onClick={cancelDeleteOrder}
+                className="rounded-lg border border-white/10 bg-white/5 py-2 text-sm font-medium text-white hover:bg-white/10"
               >
-                Yes
+                Cancel
               </button>
               <button
-                style={{
-                  background: "#f3f3f3",
-                  color: "#222",
-                  border: "1px solid #ddd",
-                  borderRadius: 8,
-                  padding: "10px 28px",
-                  fontWeight: 700,
-                  fontSize: 16,
-                  cursor: "pointer",
-                }}
-                onClick={cancelDeleteOrder}
+                onClick={confirmDeleteOrder}
+                className="rounded-lg bg-red-500 py-2 text-sm font-medium text-white hover:bg-red-400"
               >
-                No
+                Delete
               </button>
             </div>
           </div>

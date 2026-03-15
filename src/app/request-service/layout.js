@@ -6,15 +6,7 @@ export const metadata = {
 
 export default function RequestServiceLayout({ children }) {
   return (
-    <div
-      style={{
-        position: "relative",
-        zIndex: 1,
-        backgroundColor: "#f8f9fa",
-        minHeight: "100vh",
-        width: "100%",
-      }}
-    >
+    <div className="bg-zinc-950 min-h-screen w-full relative z-1">
       {children}
     </div>
   );

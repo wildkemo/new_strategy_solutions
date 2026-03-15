@@ -1,9 +1,7 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react";
-import styles from "./Services.module.css";
-import Link from "next/link";
 
-const colorClasses = [styles.box1, styles.box2, styles.box3, styles.box4];
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 
 const getSlug = (title) =>
   title
@@ -18,60 +16,31 @@ const Services = () => {
   const [services, setServices] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [showPopup, setShowPopup] = useState(false);
-  const [hoveredService, setHoveredService] = useState(null);
-  const gridRef = useRef(null);
   const [showSignInModal, setShowSignInModal] = useState(false);
 
   useEffect(() => {
     const fetchServices = async () => {
-  try {
-    const response = await fetch("/api/get_services/", { method: "GET" });
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-    let data = await response.json();
-    data = data.map((service) => ({
-      ...service,
-      features: service.features ? JSON.parse(service.features) : [],
-      image: service.image ? service.image.replace('/uploads/', '') : null,
-    }));
-    console.log(data[0])
-    setServices(data);
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setIsLoading(false);
-  }
-};
+      try {
+        const response = await fetch("/api/get_services/", { method: "GET" });
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        let data = await response.json();
+        data = data.map((service) => ({
+          ...service,
+          features: service.features ? JSON.parse(service.features) : [],
+          image: service.image ? service.image.replace('/uploads/', '') : null,
+        }));
+        setServices(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
     fetchServices();
   }, []);
 
-  // Split services into rows of 4
-  const servicesPerRow = 4;
-  const rows = [];
-  for (let i = 0; i < services.length; i += servicesPerRow) {
-    rows.push(services.slice(i, i + servicesPerRow));
-  }
-
-  // Convert features string to array
-  const parseFeatures = (features) => {
-    if (!features) return [];
-    if (Array.isArray(features)) return features;
-    return features.split(",").map((f) => f.trim());
-  };
-
-  const handleMouseMove = (e) => {
-    document.querySelectorAll(".serviceBox").forEach((box) => {
-      const rect = box.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      box.style.setProperty("--x", `${x}px`);
-      box.style.setProperty("--y", `${y}px`);
-    });
-  };
-
-  // Function to check if user is signed in
   const handleRequestService = async (e) => {
     e.preventDefault();
     try {
@@ -90,398 +59,132 @@ const Services = () => {
   };
 
   return (
-    <div className={styles.servicesContainer} onMouseMove={handleMouseMove}>
-      {showPopup && <div className={styles.popup}>{/* Popup content */}</div>}
-      <div className={styles.servicesContent}>
-        <div
-          style={{
-            width: "100%",
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            gap: "1.5rem",
-            padding: "1rem 0 0 0",
-          }}
-        >
-          <div
-            style={{
-              minWidth: 280,
-              flex: 1,
-              maxWidth: 400,
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-            }}
-          >
-            <h1
-              className={styles.servicesTitle}
-              style={{
-                color: "#0e161b",
-                textAlign: "left",
-                fontWeight: 800,
-                fontSize: 44,
-                marginBottom: 8,
-                marginTop: 0,
-              }}
-            >
-              Our Services
-            </h1>
-            <p
-              style={{
-                color: "#507c95",
-                fontSize: 16,
-                fontWeight: 400,
-                lineHeight: 1.6,
-              }}
-            >
-              We offer a range of technology solutions to help your business
-              thrive in the digital age.
-            </p>
-          </div>
-        </div>
-        <div
-          className={styles.servicesGrid}
-          style={{ marginTop: 24, position: "relative" }}
-          ref={gridRef}
-        >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: "1.5rem",
-              width: "100%",
-            }}
-          >
-            {isLoading && <div>Loading...</div>}
-            {error && <div style={{ color: "red" }}>{error}</div>}
-            {!isLoading &&
-              !error &&
-              services.map((service) => (
-                <div
-                  key={service.id}
-                  className={styles.serviceBox}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                    padding: 20,
-                    borderRadius: 12,
-                    background: "#fff",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-                    minHeight: 320,
-                  }}
-                  onMouseEnter={() => setHoveredService(service)} // Keep for other hover effects
-                  onMouseLeave={() => setHoveredService(null)} // Keep for other hover effects
-                >
-                  <Link
-                    href={`/services/${getSlug(service.title)}`}
-                    style={{
-                      textDecoration: "none",
-                      color: "inherit",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 8,
-                      flex: 1,
-                    }}
-                  >
-                    {/* 👇 Always visible (no hover check) 👇 */}
-                    {service.image && (
-                      <div
-                        style={{
-                          width: "100%",
-                          aspectRatio: "1/1",
-                          background: "#f8fafb",
-                          borderRadius: 8,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                          backgroundImage: `url(/api/image/${service.image})`,
-                        }}
-                      />
-                    )}
-                    <div
-                      style={{
-                        flex: 1,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 4,
-                      }}
-                    >
-                      <p
-                        style={{
-                          color: "#0e161b",
-                          fontWeight: 600,
-                          fontSize: 18,
-                          margin: 0,
-                        }}
-                      >
-                        {service.title}
-                      </p>
-                      <p
-                        style={{
-                          color: "#507c95",
-                          fontSize: 14,
-                          fontWeight: 400,
-                          margin: 0,
-                          display: "-webkit-box",
-                          WebkitLineClamp: 3,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          maxHeight: "3.9em",
-                          lineHeight: "1.3em",
-                        }}
-                      >
-                        {service.description}
-                      </p>
-                    </div>
-                  </Link>
-                  {/* <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>
-    <Link
-      href="/request-service"
-      style={{
-        background: "#5eb5e8",
-        color: "#0e161b",
-        padding: "8px 18px",
-        borderRadius: 8,
-        fontWeight: 600,
-        textDecoration: "none",
-        fontSize: 14,
-        border: "none",
-        transition: "background 0.2s",
-      }}
-    >
-      Request this Service
-    </Link>
-  </div> */}
-                </div>
-              ))}
-          </div>
-        </div>
-      </div>
-      {/* CTA Section */}
-      <div
-        style={{
-          width: "100%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          margin: "48px 0 32px 0",
-        }}
-      >
-        <div
-          style={{
-            background: "#fff",
-            borderRadius: 16,
-            boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-            padding: "36px 24px 32px 24px",
-            maxWidth: 600,
-            width: "100%",
-            margin: "0 auto",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-          }}
-        >
-          <h2
-            style={{
-              fontSize: 29,
-              fontWeight: 800,
-              color: "#111",
-              marginBottom: 18,
-              textAlign: "center",
-            }}
-          >
-            Ready to Get Started?
-          </h2>
-          <p
-            style={{
-              color: "#5a7d91",
-              fontSize: 18,
-              textAlign: "center",
-              marginBottom: 32,
-              maxWidth: 600,
-            }}
-          >
-            Let's discuss how our IT solutions can transform your business.
-            Request a Service Now.
+    <div className="min-h-screen bg-zinc-950 px-4 py-24 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-mesh opacity-20 pointer-events-none"></div>
+
+      <div className="container mx-auto max-w-7xl relative z-10">
+        <div className="mb-12 text-center md:text-left">
+          <h1 className="mb-4 text-4xl font-bold tracking-tight text-white md:text-6xl">
+            Our Services
+          </h1>
+          <p className="max-w-2xl text-lg text-zinc-400">
+            We offer a comprehensive range of technology solutions designed to help your business thrive in the digital age.
           </p>
-          <button
-            onClick={handleRequestService}
-            style={{
-              background: "#5eb5e8",
-              color: "#0e161b",
-              padding: "10px 22px",
-              borderRadius: 8,
-              fontWeight: 600,
-              fontSize: 16,
-              textDecoration: "none",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-              transition: "background 0.2s",
-              textAlign: "center",
-              marginTop: 8,
-              marginBottom: 0,
-              display: "inline-block",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            Request a Service
-          </button>
+        </div>
+
+        {isLoading && (
+          <div className="flex h-64 items-center justify-center">
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-cyan-500/30 border-t-cyan-500"></div>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-6 text-center text-red-400">
+            Error loading services: {error}
+          </div>
+        )}
+
+        {!isLoading && !error && (
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {services.map((service) => (
+              <Link
+                href={`/services/${getSlug(service.title)}`}
+                key={service.id}
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 backdrop-blur-sm transition-all hover:-translate-y-1 hover:border-cyan-500/30 hover:shadow-2xl hover:shadow-cyan-500/10"
+              >
+                {/* Image */}
+                <div className="relative aspect-square w-full overflow-hidden bg-zinc-800">
+                  {service.image ? (
+                    <div 
+                      className="h-full w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                      style={{ backgroundImage: `url(/api/image/${service.image})` }}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-zinc-800 text-zinc-600">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-transparent to-transparent opacity-60"></div>
+                </div>
+
+                {/* Content */}
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="mb-2 text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">
+                    {service.title}
+                  </h3>
+                  <p className="line-clamp-3 text-sm text-zinc-400 leading-relaxed">
+                    {service.description}
+                  </p>
+                  
+                  <div className="mt-auto pt-4 flex items-center text-sm font-medium text-cyan-500 opacity-0 transform translate-y-2 transition-all group-hover:opacity-100 group-hover:translate-y-0">
+                    Learn more <span className="ml-1">→</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* CTA Section */}
+        <div className="mt-20 flex justify-center">
+          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-900 to-zinc-950 p-8 text-center shadow-2xl md:p-12 max-w-4xl w-full">
+            <div className="relative z-10">
+              <h2 className="mb-4 text-3xl font-bold text-white">Ready to Get Started?</h2>
+              <p className="mb-8 text-lg text-zinc-400">
+                Let's discuss how our IT solutions can transform your business.
+              </p>
+              <button
+                onClick={handleRequestService}
+                className="inline-flex items-center justify-center rounded-full bg-cyan-500 px-8 py-3 text-lg font-bold text-zinc-950 transition-transform hover:scale-105 hover:bg-cyan-400 hover:shadow-lg hover:shadow-cyan-500/25"
+              >
+                Request a Service
+              </button>
+            </div>
+            
+            {/* Decorative bg elements */}
+            <div className="absolute top-0 right-0 -mr-20 -mt-20 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl"></div>
+          </div>
         </div>
       </div>
 
-      {/* Sign In Required Modal */}
+      {/* Sign In Modal */}
       {showSignInModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.18)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-          }}
-        >
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: 24,
-              boxShadow: "0 8px 32px rgba(16, 30, 54, 0.13)",
-              padding: "2.5rem 2rem 2.5rem 2rem",
-              maxWidth: 370,
-              width: "100%",
-              textAlign: "center",
-              position: "relative",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 p-8 shadow-2xl animate-in fade-in zoom-in duration-300">
             <button
               onClick={() => setShowSignInModal(false)}
-              style={{
-                position: "absolute",
-                top: 10,
-                right: 16,
-                background: "none",
-                border: "none",
-                fontSize: 22,
-                color: "#888",
-                cursor: "pointer",
-              }}
-              aria-label="Close"
+              className="absolute top-4 right-4 text-zinc-500 hover:text-white"
             >
-              &times;
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
-            <h2
-              style={{
-                fontSize: 38,
-                fontWeight: 800,
-                color: "#ff5a5a",
-                marginBottom: 16,
-                marginTop: 0,
-                letterSpacing: "-1px",
-              }}
-            >
-              Sign In Required
-            </h2>
-            <div
-              style={{
-                fontSize: "1.1rem",
-                color: "#222",
-                marginBottom: 18,
-                textAlign: "center",
-              }}
-            >
-              You must be signed in to request a service.
+            
+            <div className="mb-6 text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-400">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+              </div>
+              <h3 className="text-xl font-bold text-white">Sign In Required</h3>
+              <p className="mt-2 text-zinc-400">Please sign in to request a service.</p>
             </div>
-            <div
-              style={{
-                display: "flex",
-                gap: 16,
-                justifyContent: "center",
-                marginTop: 8,
-              }}
-            >
-              <button
-                style={{
-                  background: "#4a90e2",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 20,
-                  padding: "0.5em 1.2em",
-                  fontWeight: 600,
-                  fontSize: 15,
-                  boxShadow: "0 2px 8px rgba(16, 30, 54, 0.1)",
-                  cursor: "pointer",
-                  transition: "background 0.18s",
-                }}
-                onClick={() => (window.location.href = "/login")}
+
+            <div className="grid gap-3">
+              <Link
+                href="/login"
+                className="flex w-full items-center justify-center rounded-lg bg-cyan-500 py-3 font-bold text-zinc-950 hover:bg-cyan-400"
               >
                 Sign In
-              </button>
+              </Link>
               <button
-                style={{
-                  background: "#f3f3f3",
-                  color: "#222",
-                  border: "none",
-                  borderRadius: 20,
-                  padding: "0.5em 1.2em",
-                  fontWeight: 600,
-                  fontSize: 15,
-                  boxShadow: "0 2px 8px rgba(16, 30, 54, 0.1)",
-                  cursor: "pointer",
-                  transition: "background 0.18s",
-                }}
                 onClick={() => setShowSignInModal(false)}
+                className="w-full rounded-lg border border-white/10 bg-white/5 py-3 font-medium text-white hover:bg-white/10"
               >
-                View All Services
+                Cancel
               </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className={styles.footer}>
-        <div className={styles.footerContent}>
-          <div className={styles.footerLeft}>
-            <div className={styles.footerLinks}>
-              <a className={styles.footerLink} href="/privacy">
-                Privacy Policy
-              </a>
-              <a className={styles.footerLink} href="/terms">
-                Terms of Service
-              </a>
-            </div>
-            <p className={styles.footerCopyright}>
-              © 2025 Strategy Solutions. All rights reserved.
-            </p>
-          </div>
-          <div className={styles.footerRight}>
-            <a
-              href="https://www.linkedin.com/company/vortex-itdev/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.vortexLogoLink}
-            >
-              <div className={styles.vortexLogoFrame}>
-                <img
-                  src="/uploads/Vortex6_logo-removebg-preview.png"
-                  alt="Vortex Logo"
-                  className={styles.vortexLogo}
-                />
-                <p className={styles.developedByText}>Developed by Vortex</p>
-              </div>
-            </a>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };
